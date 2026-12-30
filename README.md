@@ -10,11 +10,20 @@ is the one auto-merge policy for the Gather repos.
 | Dependabot pull request | Auto-merge is armed |
 |---|---|
 | Patch or minor | when it is opened or updated |
-| Major, or update type unknown | on an approving review |
+| Major, or no readable update type | on an approving review |
 | Commented or "changes requested" review | never by that review |
 
-Arming is not merging. The calling repo's branch protection decides the merge:
-set required status checks, or an approval merges even when CI is red.
+Arming is not merging. The calling repo's branch protection decides the merge,
+so it must require:
+
+- an approving review: the workflow arms on anyone's approval, and only branch
+  protection checks that the reviewer has write access;
+- status checks: without them an approval merges even when CI is red.
+
+A grouped pull request reports its highest readable update type.
+
+The merge is made with `GITHUB_TOKEN`, so it starts no `push` workflows
+(deploys and image builds included).
 
 ### Call it
 

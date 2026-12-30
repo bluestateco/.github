@@ -4,8 +4,8 @@
 # - Any update, majors included, arms on an approving review.
 #
 # Arming is not merging: the calling repo's branch protection decides when (and
-# whether) the merge happens. A branch with no required status checks merges as
-# soon as its review rules are met, red CI or not.
+# whether) the merge happens, so it must require an approving review and status
+# checks. Without required checks an approval merges even when CI is red.
 #
 # Public repository: nothing client-specific and no secrets belong here.
 
@@ -36,8 +36,9 @@ jobs:
         with:
           github-token: "${{ secrets.GITHUB_TOKEN }}"
 
-      # "patch or minor", never "not major": a pull request whose update type
-      # could not be read has an empty update-type, and waits for an approval.
+      # "patch or minor", never "not major": an empty update-type (nothing
+      # readable) waits for an approval. A group reports its highest readable
+      # level, so one unreadable dependency beside a patch still reads as patch.
       - name: Enable auto-merge
         if: >-
           github.event_name == 'pull_request_review' ||

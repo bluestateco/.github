@@ -105,6 +105,19 @@ def test_actions_are_pinned_and_run_takes_values_through_env():
         assert "${{" not in step.get("run", ""), step["run"]
 
 
+def test_the_wiring_the_conditions_depend_on():
+    assert "workflow_call" in yaml.safe_load(WORKFLOW.read_text())[True]
+    job = workflow_job()
+    (metadata,) = steps_using(job, "dependabot/fetch-metadata@")
+    assert metadata["id"] == "metadata"
+    (merge,) = steps_using(job, "gh pr merge")
+    assert merge["run"] == 'gh pr merge --auto --squash "$PR_URL"'
+    assert merge["env"] == {
+        "PR_URL": "${{ github.event.pull_request.html_url }}",
+        "GH_TOKEN": "${{ secrets.GITHUB_TOKEN }}",
+    }
+
+
 def test_readme_caller_passes_both_events_and_the_token_permissions():
     (block,) = re.findall(r"```yaml\n(.*?)```", README.read_text(), re.S)
     caller = yaml.safe_load(block)
