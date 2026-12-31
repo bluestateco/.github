@@ -1,0 +1,61 @@
+# Arm auto-merge on Dependabot pull requests. One policy for the Gather repos.
+#
+# - Patch and minor updates arm when the pull request is opened.
+# - Any update, majors included, arms on an approving review.
+#
+# Arming is not merging: the calling repo's branch protection decides when (and
+# whether) the merge happens, so it must require an approving review and status
+# checks. Without required checks an approval merges even when CI is red.
+#
+# Public repository: nothing client-specific and no secrets belong here.
+
+name: Dependabot auto-merge (shared)
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The pull request's author, not github.actor: on a review event the actor
+    # is the person who reviewed.
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      (github.event_name == 'pull_request' ||
+      (github.event_name == 'pull_request_review' && github.event.review.state == 'approved'))
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98  # v3.1.0
+        with:
+          github-token: "${{ secrets.GITHUB_TOKEN }}"
+
+      # "patch or minor", never "not major": an empty update-type (nothing
+      # readable) waits for an approval. A group reports its highest readable
+      # level, so one unreadable dependency beside a patch still reads as patch.
+      - name: Enable auto-merge
+        if: >-
+          github.event_name == 'pull_request_review' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # DEP_NAMES goes through env: dependency names come from the manifest and
+      # must never be pasted into a shell command.
+      - name: Say why nothing was armed
+        if: >-
+          github.event_name == 'pull_request' &&
+          steps.metadata.outputs.update-type != 'version-update:semver-patch' &&
+          steps.metadata.outputs.update-type != 'version-update:semver-minor'
+        env:
+          DEP_NAMES: ${{ steps.metadata.outputs.dependency-names }}
+        run: echo "::notice::Auto-merge arms on an approving review for $DEP_NAMES"
