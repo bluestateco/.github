@@ -2,6 +2,17 @@
 
 Org-level configuration. This repository is public: no client names, no secrets.
 
+## Default community files
+
+GitHub shows these in any `bluestateco` repository that has none of its own:
+
+| File | Replaced when a repository has |
+|---|---|
+| [Issue forms](.github/ISSUE_TEMPLATE) | anything in its own `.github/ISSUE_TEMPLATE` |
+| [`SECURITY.md`](SECURITY.md) | its own `SECURITY.md` |
+
+[`CODEOWNERS`](.github/CODEOWNERS) covers this repository only.
+
 ## Dependabot auto-merge
 
 [`.github/workflows/dependabot-auto-merge.yml`](.github/workflows/dependabot-auto-merge.yml)

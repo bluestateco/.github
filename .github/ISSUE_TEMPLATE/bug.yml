@@ -1,0 +1,33 @@
+# GitHub enforces `validations.required` only in public repositories.
+name: Bug
+description: Something does not work as expected.
+title: "fix: "
+body:
+  - type: markdown
+    attributes:
+      value: In a public repository, name no client and paste no client data.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where (repo, client)
+    validations:
+      required: true
+  - type: input
+    id: evidence
+    attributes:
+      label: Evidence link
+      description: A run, log, pull request or screenshot.
+    validations:
+      required: true
