@@ -37,7 +37,7 @@ def invalid(form, tmp_path):
     ids = [item["id"] for item in form["body"] if "id" in item]
     # The schema does not compare ids with each other.
     duplicates = sorted({i for i in ids if ids.count(i) > 1})
-    reason = schema.stdout + schema.stderr if schema.returncode else ""
+    reason = f"exit {schema.returncode}: {schema.stdout}{schema.stderr}" if schema.returncode else ""
     return reason + (f"duplicate ids: {duplicates}" if duplicates else "")
 
 
@@ -83,3 +83,8 @@ def test_check_reports_a_form_that_lost_a_field(name, field, break_it):
     else:
         item["validations"]["required"] = False
     assert missing(form, REQUIRED[name]) == [field]
+
+
+def test_check_reports_a_schema_tool_that_failed_without_output(tmp_path, monkeypatch):
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 2, "", ""))
+    assert invalid(load("bug.yml"), tmp_path) != ""

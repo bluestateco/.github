@@ -8,7 +8,7 @@ GitHub shows these in any `bluestateco` repository that has none of its own:
 
 | File | Replaced when a repository has |
 |---|---|
-| [Issue forms](.github/ISSUE_TEMPLATE) | its own templates in `.github/ISSUE_TEMPLATE` |
+| [Issue forms](.github/ISSUE_TEMPLATE) | its own templates or `config.yml` in `.github/ISSUE_TEMPLATE` |
 | [`SECURITY.md`](SECURITY.md) | its own `SECURITY.md` |
 
 [`CODEOWNERS`](.github/CODEOWNERS) covers this repository only.
