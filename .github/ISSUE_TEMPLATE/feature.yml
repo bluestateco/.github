@@ -1,5 +1,5 @@
 # GitHub enforces `validations.required` only in public repositories. In private
-# repositories the scoping pull request check enforces these four fields.
+# ones the planned scoping pull request check will enforce them; it is not built.
 name: Feature
 description: A new capability or a change in behavior.
 title: "feat: "
@@ -29,6 +29,6 @@ body:
     id: client-impact
     attributes:
       label: Client impact
-      description: What changes for clients, or "None".
+      description: What changes for clients, or "None". In a public repository, name no client.
     validations:
       required: true
